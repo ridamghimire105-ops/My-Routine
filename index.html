@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily routine checklist</title>
+<meta name="claude:search" content="A daily routine checklist from a 5:10 AM wake-up to a 10 PM bedtime, covering class, study blocks, meals, content creation, gym and reading. Tap each task to tick it off; ticks are kept for the day and reset the next morning. A sunrise-coloured header shows a sun moving along an arc through the day with a progress ring, and a water tracker counts eight glasses. Also known as a daily planner, habit tracker or day schedule.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffe2cf">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Routine">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10171b);--hero:light-dark(#ffe2cf,#2a1b15);--card:light-dark(#ffffff,#172126);--ink:light-dark(#14262d,#f1f4f5);--mute:light-dark(#5d6f76,#9db0b6);--line:light-dark(#efe4db,#26343b);--wat:light-dark(#e8f3fd,#13263a);--sun:#f2552c;--sea:#1d86d6;--mus:#c98f00;--teal:light-dark(#0d6b70,#4cc3c6);--pink:#d43f7d;--vio:#6b4fd8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--hero);padding-bottom:12px}
+.top{display:flex;flex-wrap:wrap;gap:20px 32px;justify-content:space-between;align-items:center}
+h1{font-size:clamp(32px,5.5vw,52px);line-height:1.05;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+#date{margin:0;color:var(--mute);font-weight:600}
+#now{margin:14px 0 0;font-size:18px;font-weight:600;max-width:60ch}
+#now b{color:var(--sun)}
+.ring{display:flex;align-items:center;gap:14px}
+.ring svg{width:112px;height:112px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:11}
+#rbg{stroke:light-dark(#ffffff,#3a2a22)}
+#rfg{stroke:var(--sun);stroke-linecap:round;transition:stroke-dashoffset .5s}
+.ring big{display:block;font-size:40px;font-weight:800;line-height:1}
+.ring span{color:var(--mute);font-weight:600;font-size:14px}
+#arc{width:100%;display:block;margin-top:8px}
+#arc text{font:700 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--ink)}
+.main{display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1fr) 340px}aside{position:sticky;top:16px;align-self:start}}
+h2{font-size:22px;font-weight:800;margin:28px 0 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+section:first-child h2{margin-top:0}
+h2 span{font-size:14px;color:var(--mute);font-weight:600}
+ul{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 16px 12px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:8px;transition:opacity .2s}
+.row.wat{background:var(--wat);border-color:transparent;padding-block:8px}
+.row.now{border:2px solid var(--sun);box-shadow:0 6px 18px -10px var(--sun)}
+.tx small{display:block;font-size:13px;font-weight:700;color:var(--c)}
+.tx small em{font-style:normal;background:var(--sun);color:#fff;border-radius:99px;padding:1px 8px;margin-left:6px}
+.tx b{display:block;font-size:17px;line-height:1.3}
+.tx span{display:block;color:var(--mute);font-size:14px}
+.row.on .tx b{text-decoration:line-through;text-decoration-thickness:2px}
+.row.on .tx{opacity:.55}
+.tag{font-size:13px;font-weight:700;color:var(--c);border:1.5px solid var(--c);border-radius:99px;padding:2px 10px;white-space:nowrap}
+@media(max-width:480px){.tag{display:none}.row{grid-template-columns:44px minmax(0,1fr)}}
+.chk{width:44px;height:44px;border-radius:50%;border:2.5px solid var(--c);background:transparent;display:grid;place-items:center;cursor:pointer;color:#fff;padding:0;transition:background .15s}
+.chk svg{opacity:0;transition:opacity .15s}
+.on .chk{background:var(--c)}.on .chk svg{opacity:1}
+button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.panel{background:var(--wat);border-radius:20px;padding:20px}
+.panel h3{margin:0;font-size:20px;font-weight:800}
+.panel p{margin:4px 0 16px;color:var(--mute);font-size:14px}
+.drops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.drop{background:var(--card);border:0;border-radius:14px;padding:10px 4px 8px;cursor:pointer;color:var(--ink);font:700 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;justify-items:center;gap:4px;min-height:44px}
+.drop path{fill:transparent;stroke:var(--sea);stroke-width:2;transition:fill .15s}
+.drop.on path{fill:var(--sea)}
+#wnext{margin:14px 0 0;font-weight:700;color:var(--sea)}
+.key{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px}
+.key .tag{display:inline-block}
+#reset{margin-top:20px;width:100%;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+.tip{color:var(--mute);font-size:13px;margin-top:10px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>My daily routine</h1>
+    <p id="date"></p>
+    <p id="now"></p>
+   </div>
+   <div class="ring" aria-live="polite">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><circle id="rbg" cx="60" cy="60" r="52"/><circle id="rfg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+    <div><big id="pct">0%</big><span id="cnt"></span></div>
+   </div>
+  </div>
+  <svg id="arc" role="img" aria-label="The sun's path through your day, from waking at 5:10 AM to bed at 10 PM"></svg>
+ </div>
+</header>
+<main class="band">
+ <div class="wrap main">
+  <div id="list"></div>
+  <aside>
+   <div class="panel">
+    <h3 id="wtitle">Water</h3>
+    <p>Eight glasses through the day, about 2–2.5 litres. Drink extra on gym days.</p>
+    <div class="drops" id="drops"></div>
+    <p id="wnext"></p>
+   </div>
+   <div class="key" id="key"></div>
+   <button id="reset" type="button">Clear today's ticks</button>
+   <p class="tip">Works offline. Ticks are saved on this phone and start fresh each morning.</p>
+  </aside>
+ </div>
+</main>
+<script>
+{
+const pad=n=>String(n).padStart(2,'0');
+const fm=m=>{const h=Math.floor(m/60)%24;return ((h+11)%12+1)+':'+pad(m%60)+(h<12?' AM':' PM')};
+const K={r:['Routine','var(--sun)'],w:['Water','var(--sea)'],f:['Food','var(--mus)'],s:['Study','var(--teal)'],c:['Create','var(--pink)'],p:['Free time','var(--mute)'],g:['Gym','var(--vio)']};
+const L=[
+ {id:'wake',t:310,n:'Wake up',d:'Out of bed at 5:10. No snooze.',k:'r'},
+ {id:'w1',t:315,n:'Drink warm water',d:'One big glass of warm water first thing.',k:'w'},
+ {id:'coffee',t:325,e:360,n:'Coffee',d:'Enjoy it slowly and look over the day.',k:'f'},
+ {id:'class',t:375,n:'Go to class',d:'Leave by 6:15. Take your water bottle.',k:'r'},
+ {id:'w2',t:480,n:'Water break in class',d:'Sip from your bottle.',k:'w'},
+ {id:'home',t:600,n:'Come home',d:'Back at around 10:00.',k:'r'},
+ {id:'w3',t:601,n:'Glass of water',d:'Rehydrate after class.',k:'w'},
+ {id:'rice',t:602,e:630,n:'Eat rice',d:'Proper meal after class.',k:'f'},
+ {id:'work',t:630,e:720,n:'Complete all work',d:'Assignments, chores, pending tasks. Everything done by 12:00.',k:'r'},
+ {id:'w4',t:719,n:'Glass of water',d:'Before you sit down to study.',k:'w'},
+ {id:'cyber',t:720,e:840,n:'Study cybersecurity',d:'Two focused hours. Phone in another room.',k:'s'},
+ {id:'lunch',t:840,e:870,n:'Eat lunch',d:'Take a real break from the screen.',k:'f'},
+ {id:'w5',t:841,n:'Water with lunch',d:'',k:'w'},
+ {id:'insta',t:870,e:960,n:'Make Instagram videos',d:'Shoot, edit and post today’s video.',k:'c'},
+ {id:'phone',t:960,e:990,n:'Phone time',d:'Messages, scrolling, relaxing.',k:'p'},
+ {id:'w6',t:961,n:'Glass of water',d:'',k:'w'},
+ {id:'pre',t:990,e:1020,n:'Prepare pre-workout meal',d:'Eat about an hour before the gym.',k:'f'},
+ {id:'gym',t:1050,e:1140,n:'Go to the gym',d:'Take your bottle and a towel.',k:'g'},
+ {id:'w7',t:1080,n:'Water at the gym',d:'Sip between sets.',k:'w'},
+ {id:'dinner',t:1140,e:1170,n:'Come home and eat',d:'Post-workout dinner with some protein.',k:'f'},
+ {id:'german',t:1170,e:1260,n:'Study German',d:'Vocabulary, grammar and listening till 9:00.',k:'s'},
+ {id:'w8',t:1259,n:'Last glass of water',d:'Keep it small so sleep isn’t broken.',k:'w'},
+ {id:'read',t:1260,e:1305,n:'Read a book',d:'Phone off. 30 to 45 minutes of reading to wind down.',k:'s'},
+ {id:'bed',t:1320,n:'Go to bed',d:'Lights out at 10:00 for about 7 hours of sleep.',k:'r'}
+];
+const S=[['Morning','5:10 – 10:00 AM',0,600],['Midday','10:00 AM – 2:00 PM',600,840],['Afternoon','2:00 – 5:30 PM',840,1050],['Evening','5:30 – 10:00 PM',1050,1441]];
+const ck='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const dp='<svg viewBox="0 0 24 32" width="26" height="34" aria-hidden="true"><path d="M12 2C12 2 3 13 3 20a9 9 0 0 0 18 0C21 13 12 2 12 2z"/></svg>';
+const W=L.filter(i=>i.k==='w');
+const day=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const nowM=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const r5=v=>Math.round(v/5)*5;
+const tm=i=>i.e?fm(i.t)+' – '+fm(i.e):fm(r5(i.t));
+const dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
+let key='',done=new Set();
+const load=()=>{key='routine-'+day();try{done=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch(e){done=new Set()}};
+const save=()=>{try{localStorage.setItem(key,JSON.stringify([...done]))}catch(e){}};
+const list=document.getElementById('list'),drops=document.getElementById('drops'),svg=document.getElementById('arc');
+function cur(m){if(m<310)return null;let c=null;for(const i of L)if(i.k!=='w'&&i.t<=m)c=i;return c}
+function render(){
+ const m=nowM(),c=cur(m);
+ list.innerHTML=S.map(([h,r,a,b])=>'<section><h2>'+h+' <span>'+r+'</span></h2><ul>'+L.filter(i=>i.t>=a&&i.t<b).map(i=>{
+  const[kl,col]=K[i.k],on=done.has(i.id),now=c===i;
+  return '<li class="row'+(on?' on':'')+(i.k==='w'?' wat':'')+(now?' now':'')+'" style="--c:'+col+'"><button class="chk" type="button" id="c-'+i.id+'" data-id="'+i.id+'" aria-pressed="'+on+'" aria-label="'+i.n+'">'+ck+'</button><div class="tx"><small>'+tm(i)+(now?'<em>Now</em>':'')+'</small><b>'+i.n+'</b>'+(i.d?'<span>'+i.d+'</span>':'')+'</div><span class="tag">'+kl+'</span></li>'}).join('')+'</ul></section>').join('');
+ drops.innerHTML=W.map(i=>'<button class="drop'+(done.has(i.id)?' on':'')+'" type="button" id="d-'+i.id+'" data-id="'+i.id+'" aria-pressed="'+done.has(i.id)+'" aria-label="Glass at '+fm(r5(i.t))+'">'+dp+fm(r5(i.t)).replace(' ',' ')+'</button>').join('');
+ const wd=W.filter(i=>done.has(i.id)).length;
+ document.getElementById('wtitle').textContent='Water · '+wd+' of '+W.length+' glasses';
+ const wn=W.find(i=>!done.has(i.id)&&i.t>=m-30);
+ document.getElementById('wnext').textContent=wd===W.length?'All 8 glasses done. Well hydrated!':wn?'Next glass: '+fm(r5(wn.t))+(wn.t>m?' (in '+dur(wn.t-m)+')':' (now)'):'You missed a few glasses today. Catch up a little before 9 PM.';
+ const n=L.filter(i=>done.has(i.id)).length,p=Math.round(n/L.length*100);
+ document.getElementById('pct').textContent=p+'%';
+ document.getElementById('cnt').textContent=n+' of '+L.length+' tasks done';
+ document.getElementById('rfg').style.strokeDashoffset=(326.7*(1-n/L.length)).toFixed(1);
+ const nx=L.find(i=>i.k!=='w'&&i.t>m),nowEl=document.getElementById('now');
+ nowEl.innerHTML=m<310?'Sleeping. <b>Wake up</b> at 5:10 AM.':m>=1320?'<b>Bedtime.</b> Lights out, phone away. Tomorrow starts at 5:10 AM.':'Now: <b>'+c.n+'</b>'+(nx?' · Next: '+nx.n+' at '+fm(nx.t)+' (in '+dur(nx.t-m)+')':'');
+ document.getElementById('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+}
+function draw(){
+ const w=svg.clientWidth||600,h=Math.round(Math.max(150,Math.min(230,w*.3)));
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.style.height=h+'px';
+ const x0=24,x2=w-24,y0=h-34,yc=2*16-y0,xc=w/2;
+ const P=t=>[(1-t)**2*x0+2*(1-t)*t*xc+t*t*x2,(1-t)**2*y0+2*(1-t)*t*yc+t*t*y0];
+ const tt=v=>Math.min(1,Math.max(0,(v-310)/1010));
+ const m=nowM(),t=tt(m),night=m<310||m>=1320;
+ const pts=Array.from({length:41},(_,i)=>P(t*i/40).map(v=>v.toFixed(1)).join(',')).join(' ');
+ const mk=[[310,'Wake 5:10'],[720,'Cyber 12:00'],[1050,'Gym 5:30'],[1320,'Bed 10:00']].map(([v,l],i,a)=>{const[x,y]=P(tt(v));return '<circle cx="'+x+'" cy="'+y+'" r="5" fill="var(--ink)"/><text x="'+x+'" y="'+(y+24)+'" text-anchor="'+(i===0?'start':i===a.length-1?'end':'middle')+'">'+l+'</text>'}).join('');
+ const[sx,sy]=P(t);
+ const sun=night?'<circle cx="'+sx+'" cy="'+sy+'" r="13" fill="var(--mute)"/>':'<circle cx="'+sx+'" cy="'+sy+'" r="26" fill="var(--sun)" opacity=".2"/><circle cx="'+sx+'" cy="'+sy+'" r="13" fill="var(--sun)"/>';
+ svg.innerHTML='<line x1="0" y1="'+y0+'" x2="'+w+'" y2="'+y0+'" stroke="var(--ink)" stroke-opacity=".15" stroke-width="2"/><path d="M'+x0+','+y0+' Q'+xc+','+yc+' '+x2+','+y0+'" fill="none" stroke="var(--ink)" stroke-opacity=".3" stroke-width="2" stroke-dasharray="4 7"/><polyline points="'+pts+'" fill="none" stroke="var(--sun)" stroke-width="4" stroke-linecap="round"/>'+mk+sun;
+}
+document.getElementById('key').innerHTML=Object.values(K).map(([l,c])=>'<span class="tag" style="--c:'+c+'">'+l+'</span>').join('');
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-id]');if(!b)return;
+ const id=b.dataset.id;done.has(id)?done.delete(id):done.add(id);save();render();
+ const f=document.getElementById(b.id);if(f)f.focus();
+});
+const rs=document.getElementById('reset');let arm=null;
+rs.addEventListener('click',()=>{
+ if(arm){clearTimeout(arm);arm=null;done.clear();save();render();rs.textContent="Clear today's ticks";return}
+ rs.textContent='Tap again to clear everything';arm=setTimeout(()=>{arm=null;rs.textContent="Clear today's ticks"},3000);
+});
+load();render();draw();
+const ro=new ResizeObserver(draw);ro.observe(svg);
+setInterval(()=>{if('routine-'+day()!==key)load();render();draw()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if('routine-'+day()!==key)load();render();draw()}});
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+}
+</script>
+</body>
+</html>
