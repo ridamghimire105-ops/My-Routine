@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daily routine checklist</title>
-<meta name="claude:search" content="A daily routine checklist from a 5:10 AM wake-up to a 10 PM bedtime, covering class, study blocks, meals, content creation, gym and reading. Tap each task to tick it off; ticks are kept for the day and reset the next morning. A sunrise-coloured header shows a sun moving along an arc through the day with a progress ring, and a water tracker counts eight glasses. Also known as a daily planner, habit tracker or day schedule.">
+<meta name="claude:search" content="A daily routine checklist from a 5:10 AM wake-up to a 10 PM bedtime, covering class, study blocks, meals, content creation, gym and reading. Tap each task to tick it off; ticks are kept for the day and reset the next morning. A sunrise-coloured header shows a sun moving along an arc through the day with a progress ring, a water tracker counts eight glasses, and a reminders section sets custom daily alarms. Also known as a daily planner, habit tracker or day schedule.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffe2cf">
 <meta name="mobile-web-app-capable" content="yes">
@@ -65,6 +65,31 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 #wnext{margin:14px 0 0;font-weight:700;color:var(--sea)}
 .key{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px}
 .key .tag{display:inline-block}
+.go{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;padding:0 18px;border-radius:99px;background:var(--sun);color:#fff;font-weight:800;text-decoration:none}
+.al{background:var(--hero);margin-top:16px}
+.arow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.arow b{font-size:22px;font-weight:800;color:var(--sun)}
+.arow>span{font-weight:700;overflow-wrap:anywhere}
+.arow.off b,.arow.off>span{opacity:.45}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.acts a,.acts .del{min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:700 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none;cursor:pointer}
+.acts a{border-color:var(--sun);color:var(--sun)}
+.sw{width:56px;height:32px;border-radius:99px;border:0;background:var(--line);position:relative;cursor:pointer;padding:0}
+.sw i{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-pressed=true]{background:var(--sun)}.sw[aria-pressed=true] i{left:28px}
+#aform{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin-top:12px}
+#aform input{font:600 16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+#aform button,#anotif{grid-column:1/-1;min-height:44px;border-radius:10px;border:0;background:var(--sun);color:#fff;font:800 16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+#aform button:disabled{opacity:.45}
+#anotif{background:var(--card);color:var(--ink);border:1.5px solid var(--line);margin-top:8px;width:100%}
+.empty{color:var(--mute)}
+#atip button{border:0;background:none;color:var(--sun);font:800 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;padding:0 4px;min-height:32px}
+#rg{position:fixed;inset:0;z-index:9;background:rgba(242,85,44,.96);color:#fff;display:grid;place-items:center;padding:24px;text-align:center}
+#rg[hidden]{display:none}
+#rg p{font-size:56px;font-weight:800;margin:0;line-height:1}
+#rg h2{font-size:28px;margin:12px 0 28px;justify-content:center}
+#rg button{min-height:56px;min-width:150px;margin:6px;border-radius:99px;border:2px solid #fff;font:800 18px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+#rstop{background:#fff;color:#f2552c}#rsnooze{background:transparent;color:#fff}
 #reset{margin-top:20px;width:100%;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
 .tip{color:var(--mute);font-size:13px;margin-top:10px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -78,6 +103,7 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
     <h1>My daily routine</h1>
     <p id="date"></p>
     <p id="now"></p>
+    <a class="go" href="#alarms">Set reminders</a>
    </div>
    <div class="ring" aria-live="polite">
     <svg viewBox="0 0 120 120" aria-hidden="true"><circle id="rbg" cx="60" cy="60" r="52"/><circle id="rfg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
@@ -97,12 +123,26 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
     <div class="drops" id="drops"></div>
     <p id="wnext"></p>
    </div>
+   <div class="panel al" id="alarms">
+    <h3>Reminders</h3>
+    <p>Set your own alarms, up to 8. Each one rings every day at its time.</p>
+    <div id="alist"></div>
+    <form id="aform">
+     <input type="time" id="atime" value="05:10" required aria-label="Alarm time">
+     <input type="text" id="alabel" maxlength="40" placeholder="What for? e.g. Gym" list="tasks" aria-label="Alarm label">
+     <datalist id="tasks"></datalist>
+     <button type="submit" id="aadd">Add reminder</button>
+    </form>
+    <button id="anotif" type="button" hidden>Allow notifications</button>
+    <p class="tip" id="atip"></p>
+   </div>
    <div class="key" id="key"></div>
    <button id="reset" type="button">Clear today's ticks</button>
    <p class="tip">Works offline. Ticks are saved on this phone and start fresh each morning.</p>
   </aside>
  </div>
 </main>
+<div id="rg" hidden role="alertdialog" aria-labelledby="rlabel"><div><p id="rtime"></p><h2 id="rlabel"></h2><button id="rstop" type="button">Stop</button><button id="rsnooze" type="button">Snooze 5 min</button></div></div>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
@@ -191,6 +231,61 @@ rs.addEventListener('click',()=>{
  rs.textContent='Tap again to clear everything';arm=setTimeout(()=>{arm=null;rs.textContent="Clear today's ticks"},3000);
 });
 load();render();draw();
+const AK='routine-alarms',isAnd=/Android/i.test(navigator.userAgent);
+let A=[];try{A=JSON.parse(localStorage.getItem(AK)||'[]')||[]}catch(e){A=[]}
+const asave=()=>{try{localStorage.setItem(AK,JSON.stringify(A))}catch(e){}};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const hm2m=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const alist=document.getElementById('alist'),aform=document.getElementById('aform'),atime=document.getElementById('atime'),alabel=document.getElementById('alabel'),aadd=document.getElementById('aadd'),atip=document.getElementById('atip'),anotif=document.getElementById('anotif');
+const rg=document.getElementById('rg'),rstop=document.getElementById('rstop'),rsnooze=document.getElementById('rsnooze');
+document.getElementById('tasks').innerHTML=[...new Set(L.filter(i=>i.k!=='w').map(i=>i.n).concat(['Drink water']))].map(n=>'<option value="'+esc(n)+'">').join('');
+const intent=a=>{const[h,m]=a.t.split(':').map(Number);return 'intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR='+h+';i.android.intent.extra.alarm.MINUTES='+m+';S.android.intent.extra.alarm.MESSAGE='+encodeURIComponent(a.l||'My Routine')+';end'};
+const baseTip=isAnd?'Reminders here ring while this app is open. Tap “Add to phone clock” to also put the alarm in your Clock app, so it rings even when the phone is locked.':'Reminders here ring while this app is open on screen. For alarms that ring when the phone is locked, also set them in your Clock app.';
+let undoT=null;
+const tip=h=>{atip.innerHTML=h||esc(baseTip)};
+// mark alarms already past today as done for today, so they don't ring the moment they're added
+const markPast=a=>{const m=nowM(),t=hm2m(a.t);a.last=t<=m?day():''};
+function arender(){
+ A.sort((x,y)=>x.t<y.t?-1:x.t>y.t?1:0);
+ alist.innerHTML=A.length?A.map(a=>'<div class="arow'+(a.on?'':' off')+'"><b>'+fm(hm2m(a.t))+'</b><span>'+esc(a.l||'Reminder')+'</span><button class="sw" type="button" id="s-'+a.id+'" data-a="t" data-k="'+a.id+'" aria-pressed="'+a.on+'" aria-label="'+esc((a.on?'Turn off ':'Turn on ')+(a.l||'reminder'))+'"><i></i></button><div class="acts">'+(isAnd?'<a href="'+esc(intent(a))+'">Add to phone clock</a>':'')+'<button class="del" type="button" data-a="d" data-k="'+a.id+'">Delete</button></div></div>').join(''):'<p class="empty">No reminders yet. Add one below.</p>';
+ aadd.disabled=A.length>=8;aadd.textContent=A.length>=8?'8 reminders max':'Add reminder';
+ anotif.hidden=!('Notification' in window)||Notification.permission!=='default';
+}
+aform.addEventListener('submit',e=>{
+ e.preventDefault();if(A.length>=8||!atime.value)return;
+ const a={id:Date.now().toString(36),t:atime.value,l:alabel.value.trim(),on:true};markPast(a);
+ A.push(a);asave();alabel.value='';arender();tip();
+});
+alist.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=A.find(x=>x.id===b.dataset.k);if(!a)return;
+ if(b.dataset.a==='t'){a.on=!a.on;if(a.on)markPast(a);asave();arender();const f=document.getElementById('s-'+a.id);if(f)f.focus();return}
+ const ix=A.indexOf(a);A.splice(ix,1);asave();arender();
+ tip('Deleted '+esc(a.l||'reminder')+' ('+fm(hm2m(a.t))+'). <button type="button" id="undo">Undo</button>');
+ document.getElementById('undo').onclick=()=>{A.push(a);asave();arender();tip();clearTimeout(undoT)};
+ clearTimeout(undoT);undoT=setTimeout(()=>tip(),8000);
+});
+anotif.addEventListener('click',()=>{try{Notification.requestPermission().then(arender)}catch(e){}});
+let ctx=null,beepT=null,ringing=null,Z=[];
+const unlock=()=>{try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume()}catch(e){}};
+document.addEventListener('pointerdown',unlock,{passive:true});
+function beep(){if(!ctx)return;try{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.type='square';o.frequency.value=880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.4)}catch(e){}}
+function ring(a){
+ ringing=a;document.getElementById('rtime').textContent=fm(hm2m(a.t));document.getElementById('rlabel').textContent=a.l||'Reminder';rg.hidden=false;rstop.focus();
+ clearInterval(beepT);const go=()=>{beep();setTimeout(beep,450);try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}};go();beepT=setInterval(go,1600);
+ try{if('Notification' in window&&Notification.permission==='granted')navigator.serviceWorker.ready.then(r=>r.showNotification('My Routine · '+fm(hm2m(a.t)),{body:a.l||'Reminder',icon:'icon-192.png',tag:'alarm',requireInteraction:true}))}catch(e){}
+ setTimeout(()=>{if(ringing===a)stopRing()},120000);
+}
+function stopRing(){clearInterval(beepT);rg.hidden=true;ringing=null;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
+rstop.addEventListener('click',stopRing);
+rsnooze.addEventListener('click',()=>{const a=ringing;stopRing();if(!a)return;const m=(nowM()+5)%1440;Z.push({id:'z'+Date.now(),t:pad(Math.floor(m/60))+':'+pad(m%60),l:(a.l||'Reminder')+' (snoozed)',on:true,last:''})});
+function check(){
+ if(ringing)return;const m=nowM(),dk=day();
+ for(const a of A.concat(Z)){if(!a.on||a.last===dk)continue;const d=m-hm2m(a.t);if(d>=0&&d<=15){a.last=dk;Z=Z.filter(z=>z!==a);asave();ring(a);return}}
+}
+arender();tip();check();setInterval(check,10000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+
 const ro=new ResizeObserver(draw);ro.observe(svg);
 setInterval(()=>{if('routine-'+day()!==key)load();render();draw()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if('routine-'+day()!==key)load();render();draw()}});
