@@ -81,6 +81,10 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 #aform input{font:600 16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
 #aform button,#anotif{grid-column:1/-1;min-height:44px;border-radius:10px;border:0;background:var(--sun);color:#fff;font:800 16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
 #aform button:disabled{opacity:.45}
+#atest{grid-column:1/-1;width:100%;margin-top:8px;min-height:44px;border-radius:10px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);font:800 16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+.big{width:100%;min-height:52px;margin-bottom:10px;border-radius:12px;border:0;background:var(--sun);color:#fff;font:800 17px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+.big[hidden],.arow[hidden]{display:none}
+.kso b{font-size:17px;color:var(--ink)}.kso span{grid-column:1/2;grid-row:2;font-weight:500!important;font-size:13px;color:var(--mute)}.kso .sw{grid-row:1/3;grid-column:3}
 #anotif{background:var(--card);color:var(--ink);border:1.5px solid var(--line);margin-top:8px;width:100%}
 .empty{color:var(--mute)}
 #atip button{border:0;background:none;color:var(--sun);font:800 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;padding:0 4px;min-height:32px}
@@ -126,6 +130,8 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
    <div class="panel al" id="alarms">
     <h3>Reminders</h3>
     <p>Set your own alarms, up to 8. Each one rings every day at its time.</p>
+    <button id="snd" type="button" class="big">Tap to turn on alarm sound</button>
+    <div class="arow kso"><b>Keep screen on</b><span>Stops the phone sleeping while this app is open, so alarms can ring.</span><button class="sw" type="button" id="wake" aria-pressed="false" aria-label="Keep screen on"><i></i></button></div>
     <div id="alist"></div>
     <form id="aform">
      <input type="time" id="atime" value="05:10" required aria-label="Alarm time">
@@ -134,6 +140,7 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
      <button type="submit" id="aadd">Add reminder</button>
     </form>
     <button id="anotif" type="button" hidden>Allow notifications</button>
+    <button id="atest" type="button">Test alarm now</button>
     <p class="tip" id="atip"></p>
    </div>
    <div class="key" id="key"></div>
@@ -239,15 +246,14 @@ const hm2m=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 const alist=document.getElementById('alist'),aform=document.getElementById('aform'),atime=document.getElementById('atime'),alabel=document.getElementById('alabel'),aadd=document.getElementById('aadd'),atip=document.getElementById('atip'),anotif=document.getElementById('anotif');
 const rg=document.getElementById('rg'),rstop=document.getElementById('rstop'),rsnooze=document.getElementById('rsnooze');
 document.getElementById('tasks').innerHTML=[...new Set(L.filter(i=>i.k!=='w').map(i=>i.n).concat(['Drink water']))].map(n=>'<option value="'+esc(n)+'">').join('');
-const intent=a=>{const[h,m]=a.t.split(':').map(Number);return 'intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR='+h+';i.android.intent.extra.alarm.MINUTES='+m+';S.android.intent.extra.alarm.MESSAGE='+encodeURIComponent(a.l||'My Routine')+';end'};
-const baseTip=isAnd?'Reminders here ring while this app is open. Tap “Add to phone clock” to also put the alarm in your Clock app, so it rings even when the phone is locked.':'Reminders here ring while this app is open on screen. For alarms that ring when the phone is locked, also set them in your Clock app.';
+const baseTip=false?'Reminders here ring while this app is open. Tap “Add to phone clock” to also put the alarm in your Clock app, so it rings even when the phone is locked.':'Alarms ring only while this app is open on screen. Turn on \u201cKeep screen on\u201d and leave the app open, or set important alarms in your phone\u2019s Clock app too.';
 let undoT=null;
 const tip=h=>{atip.innerHTML=h||esc(baseTip)};
 // mark alarms already past today as done for today, so they don't ring the moment they're added
 const markPast=a=>{const m=nowM(),t=hm2m(a.t);a.last=t<=m?day():''};
 function arender(){
  A.sort((x,y)=>x.t<y.t?-1:x.t>y.t?1:0);
- alist.innerHTML=A.length?A.map(a=>'<div class="arow'+(a.on?'':' off')+'"><b>'+fm(hm2m(a.t))+'</b><span>'+esc(a.l||'Reminder')+'</span><button class="sw" type="button" id="s-'+a.id+'" data-a="t" data-k="'+a.id+'" aria-pressed="'+a.on+'" aria-label="'+esc((a.on?'Turn off ':'Turn on ')+(a.l||'reminder'))+'"><i></i></button><div class="acts">'+(isAnd?'<a href="'+esc(intent(a))+'">Add to phone clock</a>':'')+'<button class="del" type="button" data-a="d" data-k="'+a.id+'">Delete</button></div></div>').join(''):'<p class="empty">No reminders yet. Add one below.</p>';
+ alist.innerHTML=A.length?A.map(a=>'<div class="arow'+(a.on?'':' off')+'"><b>'+fm(hm2m(a.t))+'</b><span>'+esc(a.l||'Reminder')+'</span><button class="sw" type="button" id="s-'+a.id+'" data-a="t" data-k="'+a.id+'" aria-pressed="'+a.on+'" aria-label="'+esc((a.on?'Turn off ':'Turn on ')+(a.l||'reminder'))+'"><i></i></button><div class="acts">'+'<button class="del" type="button" data-a="d" data-k="'+a.id+'">Delete</button></div></div>').join(''):'<p class="empty">No reminders yet. Add one below.</p>';
  aadd.disabled=A.length>=8;aadd.textContent=A.length>=8?'8 reminders max':'Add reminder';
  anotif.hidden=!('Notification' in window)||Notification.permission!=='default';
 }
@@ -267,9 +273,19 @@ alist.addEventListener('click',e=>{
 });
 anotif.addEventListener('click',()=>{try{Notification.requestPermission().then(arender)}catch(e){}});
 let ctx=null,beepT=null,ringing=null,Z=[];
-const unlock=()=>{try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume()}catch(e){}};
+const snd=document.getElementById('snd');
+const sndUI=()=>{snd.hidden=!!(ctx&&ctx.state==='running')};
+const unlock=()=>{try{if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.onstatechange=sndUI}if(ctx.state!=='running')ctx.resume().then(sndUI,sndUI)}catch(e){}sndUI()};
+snd.addEventListener('click',()=>{unlock();setTimeout(beep,150)});
+document.getElementById('atest').addEventListener('click',()=>{unlock();ring({id:'test',t:pad(Math.floor(nowM()/60))+':'+pad(nowM()%60),l:'Test alarm',on:true})});
+const wk=document.getElementById('wake');let lock=null,wantWake=false;try{wantWake=localStorage.getItem('routine-wake')==='1'}catch(e){}
+const wakeUI=()=>wk.setAttribute('aria-pressed',String(wantWake));
+async function getLock(){if(!wantWake||lock||document.hidden||!('wakeLock' in navigator))return;try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}catch(e){}}
+wk.addEventListener('click',()=>{wantWake=!wantWake;try{localStorage.setItem('routine-wake',wantWake?'1':'0')}catch(e){}wakeUI();if(wantWake){unlock();getLock()}else if(lock){lock.release();lock=null}});
+if(!('wakeLock' in navigator))wk.closest('.arow').hidden=true;
+wakeUI();getLock();sndUI();
 document.addEventListener('pointerdown',unlock,{passive:true});
-function beep(){if(!ctx)return;try{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.type='square';o.frequency.value=880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.4)}catch(e){}}
+function beep(){if(!ctx)return;try{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.type='square';o.frequency.value=880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.6,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.4)}catch(e){}}
 function ring(a){
  ringing=a;document.getElementById('rtime').textContent=fm(hm2m(a.t));document.getElementById('rlabel').textContent=a.l||'Reminder';rg.hidden=false;rstop.focus();
  clearInterval(beepT);const go=()=>{beep();setTimeout(beep,450);try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}};go();beepT=setInterval(go,1600);
@@ -284,7 +300,7 @@ function check(){
  for(const a of A.concat(Z)){if(!a.on||a.last===dk)continue;const d=m-hm2m(a.t);if(d>=0&&d<=15){a.last=dk;Z=Z.filter(z=>z!==a);asave();ring(a);return}}
 }
 arender();tip();check();setInterval(check,10000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){check();getLock();sndUI()}});
 
 const ro=new ResizeObserver(draw);ro.observe(svg);
 setInterval(()=>{if('routine-'+day()!==key)load();render();draw()},30000);
