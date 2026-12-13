@@ -246,14 +246,19 @@ const hm2m=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 const alist=document.getElementById('alist'),aform=document.getElementById('aform'),atime=document.getElementById('atime'),alabel=document.getElementById('alabel'),aadd=document.getElementById('aadd'),atip=document.getElementById('atip'),anotif=document.getElementById('anotif');
 const rg=document.getElementById('rg'),rstop=document.getElementById('rstop'),rsnooze=document.getElementById('rsnooze');
 document.getElementById('tasks').innerHTML=[...new Set(L.filter(i=>i.k!=='w').map(i=>i.n).concat(['Drink water']))].map(n=>'<option value="'+esc(n)+'">').join('');
-const baseTip=false?'Reminders here ring while this app is open. Tap “Add to phone clock” to also put the alarm in your Clock app, so it rings even when the phone is locked.':'Alarms ring only while this app is open on screen. Turn on \u201cKeep screen on\u201d and leave the app open, or set important alarms in your phone\u2019s Clock app too.';
+const baseTip='Alarms here ring only while this app is open on screen. For a reminder that also comes when the phone is locked, tap \u201cAdd to Google Calendar\u201d (needs internet once), set its notification to \u201cAt time of event\u201d, and save.';
 let undoT=null;
 const tip=h=>{atip.innerHTML=h||esc(baseTip)};
 // mark alarms already past today as done for today, so they don't ring the moment they're added
 const markPast=a=>{const m=nowM(),t=hm2m(a.t);a.last=t<=m?day():''};
+const tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return ''}})();
+const gcal=a=>{
+ const d=new Date(),[h,m]=a.t.split(':').map(Number);d.setHours(h,m,0,0);if(d<new Date())d.setDate(d.getDate()+1);
+ const e=new Date(d.getTime()+15*60000),f=x=>x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate())+'T'+pad(x.getHours())+pad(x.getMinutes())+'00';
+ return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(a.l||'Reminder')+'&dates='+f(d)+'/'+f(e)+(tz?'&ctz='+encodeURIComponent(tz):'')+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY')+'&details='+encodeURIComponent('Daily reminder from My Routine')};
 function arender(){
  A.sort((x,y)=>x.t<y.t?-1:x.t>y.t?1:0);
- alist.innerHTML=A.length?A.map(a=>'<div class="arow'+(a.on?'':' off')+'"><b>'+fm(hm2m(a.t))+'</b><span>'+esc(a.l||'Reminder')+'</span><button class="sw" type="button" id="s-'+a.id+'" data-a="t" data-k="'+a.id+'" aria-pressed="'+a.on+'" aria-label="'+esc((a.on?'Turn off ':'Turn on ')+(a.l||'reminder'))+'"><i></i></button><div class="acts">'+'<button class="del" type="button" data-a="d" data-k="'+a.id+'">Delete</button></div></div>').join(''):'<p class="empty">No reminders yet. Add one below.</p>';
+ alist.innerHTML=A.length?A.map(a=>'<div class="arow'+(a.on?'':' off')+'"><b>'+fm(hm2m(a.t))+'</b><span>'+esc(a.l||'Reminder')+'</span><button class="sw" type="button" id="s-'+a.id+'" data-a="t" data-k="'+a.id+'" aria-pressed="'+a.on+'" aria-label="'+esc((a.on?'Turn off ':'Turn on ')+(a.l||'reminder'))+'"><i></i></button><div class="acts">'+'<a href="'+esc(gcal(a))+'" target="_blank" rel="noopener">Add to Google Calendar</a>'+'<button class="del" type="button" data-a="d" data-k="'+a.id+'">Delete</button></div></div>').join(''):'<p class="empty">No reminders yet. Add one below.</p>';
  aadd.disabled=A.length>=8;aadd.textContent=A.length>=8?'8 reminders max':'Add reminder';
  anotif.hidden=!('Notification' in window)||Notification.permission!=='default';
 }
